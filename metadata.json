@@ -1,0 +1,6 @@
+{
+  "name": "Daywell",
+  "description": "A personal life management workspace for goals, habits, focus and meaningful progress.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
