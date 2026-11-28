@@ -16,7 +16,7 @@ import {
   X,
   Zap,
 } from "lucide-react"
-import { AppShell } from "@/components/App"
+import { APP_SHELL_MOBILE_MENU_STORAGE_KEY, AppShell } from "@/components/App"
 import { LoginPage } from "@/components/auth/LoginPage"
 import { SignupPage } from "@/components/auth/SignupPage"
 import {
@@ -79,11 +79,34 @@ function DaywellRoot() {
 
   const [searchQuery, setSearchQuery] = React.useState("")
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
+  const [mobileMenuHydrated, setMobileMenuHydrated] = React.useState(false)
   const [notifOpen, setNotifOpen] = React.useState(false)
   const [helpOpen, setHelpOpen] = React.useState(false)
   const [plansOpen, setPlansOpen] = React.useState(false)
   const [cmdOpen, setCmdOpen] = React.useState(false)
   const [cmdSearch, setCmdSearch] = React.useState("")
+
+  React.useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(APP_SHELL_MOBILE_MENU_STORAGE_KEY)
+      if (saved === "true" || saved === "false") {
+        setMobileMenuOpen(saved === "true")
+      }
+    } catch {
+      // Ignore storage access errors
+    } finally {
+      setMobileMenuHydrated(true)
+    }
+  }, [])
+
+  React.useEffect(() => {
+    if (!mobileMenuHydrated) return
+    try {
+      window.localStorage.setItem(APP_SHELL_MOBILE_MENU_STORAGE_KEY, String(mobileMenuOpen))
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [mobileMenuOpen, mobileMenuHydrated])
 
   React.useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

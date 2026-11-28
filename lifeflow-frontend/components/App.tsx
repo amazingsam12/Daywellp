@@ -34,6 +34,9 @@ export type AppShellProps = {
   onBackClick?: () => void
 }
 
+const APP_SHELL_ACTIVE_PAGE_STORAGE_KEY = "daywell-appshell-active-page"
+export const APP_SHELL_MOBILE_MENU_STORAGE_KEY = "daywell-appshell-mobile-menu-open"
+
 export function AppShell({
   children,
   overlays,
@@ -63,9 +66,52 @@ export function AppShell({
 }: AppShellProps) {
   const [internalPage, setInternalPage] = React.useState("Overview")
   const [internalMobileOpen, setInternalMobileOpen] = React.useState(false)
+  const [storageHydrated, setStorageHydrated] = React.useState(false)
+
+  React.useEffect(() => {
+    try {
+      if (activePage === undefined) {
+        const savedPage = window.localStorage.getItem(APP_SHELL_ACTIVE_PAGE_STORAGE_KEY)
+        if (savedPage) {
+          setInternalPage(savedPage)
+        }
+      }
+      if (mobileMenuOpen === undefined) {
+        const savedMobileOpen = window.localStorage.getItem(APP_SHELL_MOBILE_MENU_STORAGE_KEY)
+        if (savedMobileOpen === "true" || savedMobileOpen === "false") {
+          setInternalMobileOpen(savedMobileOpen === "true")
+        }
+      }
+    } catch {
+      // Ignore storage access errors
+    } finally {
+      setStorageHydrated(true)
+    }
+  }, [activePage, mobileMenuOpen])
 
   const currentPage = activePage ?? internalPage
   const isMobileOpen = mobileMenuOpen ?? internalMobileOpen
+
+  React.useEffect(() => {
+    if (!storageHydrated || activePage !== undefined) return
+    try {
+      window.localStorage.setItem(APP_SHELL_ACTIVE_PAGE_STORAGE_KEY, internalPage)
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [internalPage, activePage, storageHydrated])
+
+  React.useEffect(() => {
+    if (!storageHydrated || mobileMenuOpen !== undefined) return
+    try {
+      window.localStorage.setItem(
+        APP_SHELL_MOBILE_MENU_STORAGE_KEY,
+        String(internalMobileOpen)
+      )
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [internalMobileOpen, mobileMenuOpen, storageHydrated])
 
   const handleSelectPage = (page: string) => {
     if (activePage === undefined) {
@@ -141,6 +187,29 @@ export function App({
   const [view, setView] = React.useState<AppView>(initialView)
   const [activePage, setActivePage] = React.useState("Overview")
   const [pageHistory, setPageHistory] = React.useState<string[]>([])
+  const [hydrated, setHydrated] = React.useState(false)
+
+  React.useEffect(() => {
+    try {
+      const savedPage = window.localStorage.getItem(APP_SHELL_ACTIVE_PAGE_STORAGE_KEY)
+      if (savedPage) {
+        setActivePage(savedPage)
+      }
+    } catch {
+      // Ignore storage access errors
+    } finally {
+      setHydrated(true)
+    }
+  }, [])
+
+  React.useEffect(() => {
+    if (!hydrated) return
+    try {
+      window.localStorage.setItem(APP_SHELL_ACTIVE_PAGE_STORAGE_KEY, activePage)
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [activePage, hydrated])
 
   const handleSelectPage = (nextPage: string) => {
     if (nextPage === activePage) return
