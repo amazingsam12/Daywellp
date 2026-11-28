@@ -68,16 +68,23 @@ export function BottomNav({
                   onSelectPage(slot.targetPage)
                 }
               }}
+              aria-label={isMoreSlot ? "More, open navigation menu" : slot.label}
               aria-current={isActive ? "page" : undefined}
               aria-expanded={isMoreSlot ? isMoreOpen : undefined}
+              aria-controls={isMoreSlot ? "mobile-sidebar-drawer" : undefined}
               className={cn(
-                "flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-[10px] border-0 bg-transparent px-1 py-1 text-[11px] leading-tight font-medium transition-colors",
+                "flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-[10px] border-0 bg-transparent px-1 py-1 text-[11px] leading-tight font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)]",
                 isActive
                   ? "bg-[var(--accent)] font-semibold text-[var(--accent-foreground)]"
                   : "text-[var(--muted-foreground)] hover:bg-[var(--surface-hover)] hover:text-[var(--foreground)]"
               )}
             >
-              <Icon size={18} strokeWidth={isActive ? 2.2 : 1.85} className="shrink-0" />
+              <Icon
+                size={18}
+                aria-hidden="true"
+                strokeWidth={isActive ? 2.2 : 1.85}
+                className="shrink-0"
+              />
               <span className="truncate">{slot.label}</span>
             </button>
           )

@@ -7,7 +7,6 @@ import {
   ChevronRight,
   CircleHelp,
   LogOut,
-  Menu,
   Moon,
   Search,
   Settings,
@@ -15,6 +14,7 @@ import {
   User,
 } from "lucide-react"
 import { useTheme } from "next-themes"
+import { DaywellBrand } from "@/components/daywell-logo"
 import { cn, getInitials } from "@/lib/utils"
 
 export type TopbarProps = {
@@ -29,7 +29,6 @@ export type TopbarProps = {
   userInitials?: string
   userAvatarColor?: "mint" | "peach" | "lavender" | "white"
   userName?: string
-  onOpenMobileMenu?: () => void
   onHelpClick?: () => void
   onNotificationClick?: () => void
   onProfileClick?: () => void
@@ -92,7 +91,6 @@ export function Topbar({
   userInitials,
   userAvatarColor = "mint",
   userName = "Samuel O.",
-  onOpenMobileMenu,
   onHelpClick,
   onNotificationClick,
   onProfileClick,
@@ -165,14 +163,6 @@ export function Topbar({
   return (
     <header className="topbar sticky top-0 z-20 flex h-16 items-center justify-between border-b border-[var(--border)] bg-[var(--card)] px-9 max-[1100px]:px-6 max-[800px]:h-[60px] max-[800px]:px-4 max-[540px]:px-3">
       <div className="topbar-left flex min-w-0 items-center gap-3">
-        <button
-          type="button"
-          className="mobile-menu-btn hidden h-9 w-9 place-items-center rounded-[8px] border border-[var(--border)] bg-transparent text-[var(--foreground)] transition-colors hover:bg-[var(--surface-hover)] focus-visible:border-[var(--ring)] focus-visible:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] max-[800px]:grid"
-          aria-label="Open navigation menu"
-          onClick={onOpenMobileMenu}
-        >
-          <Menu size={19} aria-hidden="true" />
-        </button>
         {canGoBack && onBackClick ? (
           <button
             type="button"
@@ -184,7 +174,11 @@ export function Topbar({
             <ArrowLeft size={14} aria-hidden="true" />
             <span>Back</span>
           </button>
-        ) : null}
+        ) : (
+          <div className="hidden shrink-0 items-center max-[800px]:flex">
+            <DaywellBrand layout="horizontal" />
+          </div>
+        )}
         {!hideDesktopPageTitle ? (
           <div className="breadcrumb flex min-w-0 items-center gap-2 text-[13px] text-[var(--muted-foreground)] max-[800px]:hidden">
             <span className="truncate font-medium">{workspaceLabel}</span>

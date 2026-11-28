@@ -257,10 +257,6 @@ button {
   color: var(--muted-foreground);
 }
 
-.mobile-menu-btn {
-  display: none;
-}
-
 .mobile-scrim {
   display: none;
 }
@@ -302,10 +298,6 @@ button {
   .main-area {
     margin-left: 0;
     width: 100%;
-  }
-  .mobile-menu-btn {
-    display: grid;
-    place-items: center;
   }
   .topbar {
     height: 60px;

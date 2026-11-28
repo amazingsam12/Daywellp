@@ -115,13 +115,27 @@ export function Sidebar({
   const resolvedInitials = userName.trim() ? computedInitials : (userInitials ?? "")
   const resolvedWorkspaceInitial =
     workspaceInitial !== undefined ? workspaceInitial : resolvedInitials
+  React.useEffect(() => {
+    if (!mobileOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onCloseMobile?.()
+      }
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [mobileOpen, onCloseMobile])
+
   return (
     <>
       <aside
+        id="mobile-sidebar-drawer"
         aria-label="Workspace sidebar"
         className={cn(
           "sidebar fixed inset-y-0 left-0 z-30 flex w-[256px] flex-none flex-col overflow-y-auto border-r border-[var(--border)] bg-[var(--card)] px-[14px] pt-5 pb-4 max-[1100px]:w-[236px] max-[800px]:w-[min(256px,78vw)] max-[800px]:-translate-x-full max-[800px]:pb-[max(1rem,env(safe-area-inset-bottom))] max-[800px]:transition-transform max-[800px]:duration-[220ms] max-[800px]:ease-out",
-          mobileOpen && "mobile-open max-[800px]:translate-x-0"
+          mobileOpen
+            ? "mobile-open max-[800px]:visible max-[800px]:pointer-events-auto max-[800px]:translate-x-0"
+            : "max-[800px]:invisible max-[800px]:pointer-events-none"
         )}
       >
         <div className="brand shrink-0 px-2 pb-4">

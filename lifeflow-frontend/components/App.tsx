@@ -218,7 +218,6 @@ export function AppShell({
           unreadCount={unreadCount}
           userInitials={userInitials}
           userName={userName}
-          onOpenMobileMenu={() => handleMobileOpenChange(true)}
           onHelpClick={onHelpClick}
           onNotificationClick={onNotificationClick}
           onProfileClick={() => handleSelectPage("Settings")}
