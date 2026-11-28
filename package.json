@@ -4,9 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "postinstall": "npm --prefix lifeflow-frontend install --no-audit --no-fund",
-    "ensure-frontend-deps": "sh -c '[ -x lifeflow-frontend/node_modules/.bin/next ] || npm --prefix lifeflow-frontend install --no-audit --no-fund'",
-    "dev": "sh -c '[ -x lifeflow-frontend/node_modules/.bin/next ] || npm --prefix lifeflow-frontend install --no-audit --no-fund; exec npm --prefix lifeflow-frontend run dev' --",
+    "postinstall": "sh -c '[ -x lifeflow-frontend/node_modules/.bin/next ] || corepack pnpm -C lifeflow-frontend install --frozen-lockfile'",
+    "ensure-frontend-deps": "sh -c '[ -x lifeflow-frontend/node_modules/.bin/next ] || corepack pnpm -C lifeflow-frontend install --frozen-lockfile'",
+    "dev": "sh -c '[ -x lifeflow-frontend/node_modules/.bin/next ] || corepack pnpm -C lifeflow-frontend install --frozen-lockfile; exec npm --prefix lifeflow-frontend run dev' --",
     "build": "npm run ensure-frontend-deps && npm --prefix lifeflow-frontend run build",
     "start": "npm run ensure-frontend-deps && npm --prefix lifeflow-frontend run start",
     "preview": "npm run ensure-frontend-deps && npm --prefix lifeflow-frontend run start",

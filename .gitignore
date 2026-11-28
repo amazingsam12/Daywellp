@@ -1,7 +1,10 @@
+node_modules
 node_modules/
+.next
 build/
 dist/
 coverage/
+tsconfig.tsbuildinfo
 .DS_Store
 *.log
 .env*
