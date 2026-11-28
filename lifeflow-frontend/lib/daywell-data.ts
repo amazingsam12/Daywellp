@@ -1,3 +1,5 @@
+import { getInitials } from "@/lib/utils"
+
 export type Niche = "Education" | "Trading" | "Fitness" | "Business" | "Personal"
 
 export type AppPage =
@@ -277,7 +279,7 @@ export const ALL_NICHES: {
 export const INITIAL_USER: UserProfile = {
   name: "Samuel O.",
   email: "samuel@daywell.app",
-  initials: "SO",
+  initials: getInitials("Samuel O."),
   role: "Student & Builder",
   bio: "Balancing university coursework, market studies, and shipping software with calm daily focus.",
   plan: "Pro Trial · Day 3",

@@ -15,6 +15,8 @@ import {
   Flame,
   GraduationCap,
   Heart,
+  Layers,
+  ListChecks,
   NotebookPen,
   Pencil,
   Play,
@@ -266,13 +268,18 @@ export function OverviewPage({ searchQuery }: { searchQuery: string }) {
       {/* Header row */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="mb-1.5 flex flex-wrap items-center gap-2 text-[11px] font-bold tracking-[0.09em] text-[var(--primary)] uppercase">
-            <span>WORKSPACE OVERVIEW</span>
-            <span className="text-[var(--subtle-foreground)]">·</span>
-            <span className="text-[var(--muted-foreground)]">
-              {selectedNiches.join(" · ") || "All life areas"}
+          <nav
+            aria-label="Workspace breadcrumb"
+            className="mb-1.5 flex flex-wrap items-center gap-1.5 text-[12.5px] font-medium"
+          >
+            <span className="font-semibold text-[var(--accent-foreground)]">Workspace</span>
+            <span aria-hidden="true" className="text-[var(--muted-foreground)]">
+              /
             </span>
-          </div>
+            <span className="text-[var(--muted-foreground)]">
+              {selectedNiches.length ? selectedNiches.join(", ") : "All life areas"}
+            </span>
+          </nav>
           <h1 className="font-display text-[30px] leading-tight font-bold tracking-[-0.025em] text-[var(--foreground)] max-[540px]:text-[24px]">
             Welcome back, {firstName}
           </h1>
@@ -315,15 +322,92 @@ export function OverviewPage({ searchQuery }: { searchQuery: string }) {
           </div>
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-6">
-            <div className="max-w-[420px]">
+            <div className="w-full max-w-[460px]">
               <h2 className="font-display text-[22px] leading-snug font-bold text-[var(--foreground)]">
                 Protect your first deep work block today.
               </h2>
-              <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--muted-foreground)]">
-                You have {tasks.length - completedTasks} remaining tasks across{" "}
-                {selectedNiches.length || 1} active life areas and {habitsDone} of{" "}
-                {habits.length} habits checked in.
-              </p>
+              <div className="mt-3.5 grid grid-cols-3 gap-2 sm:gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setActivePage("My day")}
+                  className="flex min-h-[58px] min-w-0 flex-col justify-between rounded-[9px] border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-2 text-left transition-colors hover:border-[var(--primary)] hover:bg-[var(--surface-hover)] sm:px-3 sm:py-2.5"
+                >
+                  <div className="flex items-center gap-1.5">
+                    <ListChecks
+                      size={15}
+                      aria-hidden="true"
+                      className="shrink-0 text-[var(--primary)]"
+                    />
+                    <span className="font-display text-[18px] leading-none font-bold text-[var(--foreground)] tabular-nums sm:text-[20px]">
+                      {tasks.length - completedTasks}
+                    </span>
+                  </div>
+                  <span className="mt-1.5 block truncate text-[11px] font-medium text-[var(--muted-foreground)]">
+                    tasks left
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActivePage("Habits")}
+                  className="flex min-h-[58px] min-w-0 flex-col justify-between rounded-[9px] border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-2 text-left transition-colors hover:border-[var(--primary)] hover:bg-[var(--surface-hover)] sm:px-3 sm:py-2.5"
+                >
+                  <div className="flex items-center gap-1 whitespace-nowrap sm:gap-1.5">
+                    <svg
+                      viewBox="0 0 24 24"
+                      role="img"
+                      aria-label={`${habitsDone} of ${habits.length} habits checked in`}
+                      className="h-[18px] w-[18px] shrink-0 -rotate-90 sm:h-5 sm:w-5"
+                    >
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="9"
+                        fill="none"
+                        stroke="var(--muted)"
+                        strokeWidth="3"
+                      />
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="9"
+                        fill="none"
+                        stroke="var(--primary)"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeDasharray={`${(habitPct / 100) * 56.55} 56.55`}
+                      />
+                    </svg>
+                    <Flame
+                      size={12}
+                      aria-hidden="true"
+                      className="shrink-0 text-[var(--primary)]"
+                    />
+                    <span className="font-display text-[15px] leading-none font-bold text-[var(--foreground)] tabular-nums sm:text-[18px]">
+                      {habitsDone}/{habits.length}
+                    </span>
+                  </div>
+                  <span className="mt-1.5 block truncate text-[11px] font-medium text-[var(--muted-foreground)]">
+                    habits
+                  </span>
+                </button>
+
+                <div className="flex min-h-[58px] min-w-0 flex-col justify-between rounded-[9px] border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-2 text-left sm:px-3 sm:py-2.5">
+                  <div className="flex items-center gap-1.5">
+                    <Layers
+                      size={15}
+                      aria-hidden="true"
+                      className="shrink-0 text-[var(--primary)]"
+                    />
+                    <span className="font-display text-[18px] leading-none font-bold text-[var(--foreground)] tabular-nums sm:text-[20px]">
+                      {selectedNiches.length || 1}
+                    </span>
+                  </div>
+                  <span className="mt-1.5 block truncate text-[11px] font-medium text-[var(--muted-foreground)]">
+                    areas
+                  </span>
+                </div>
+              </div>
               <div className="mt-4 flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"

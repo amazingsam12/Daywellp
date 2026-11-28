@@ -12,9 +12,10 @@ import {
   Search,
   Settings,
   Sun,
+  User,
 } from "lucide-react"
 import { useTheme } from "next-themes"
-import { cn } from "@/lib/utils"
+import { cn, getInitials } from "@/lib/utils"
 
 export type TopbarProps = {
   workspaceLabel?: string
@@ -87,7 +88,7 @@ export function Topbar({
   shortcutLabel = "⌘K",
   unreadCount,
   hasUnreadNotifications = true,
-  userInitials = "SO",
+  userInitials,
   userAvatarColor = "mint",
   userName = "Samuel O.",
   onOpenMobileMenu,
@@ -104,6 +105,9 @@ export function Topbar({
   const [menuOpen, setMenuOpen] = React.useState(false)
   const inputRef = React.useRef<HTMLInputElement>(null)
   const menuRef = React.useRef<HTMLDivElement>(null)
+
+  const computedInitials = getInitials(userName)
+  const resolvedInitials = userName.trim() ? computedInitials : (userInitials ?? "")
 
   const isControlled = searchQuery !== undefined
   const value = isControlled ? searchQuery : internalQuery
@@ -168,11 +172,11 @@ export function Topbar({
             <span>Back</span>
           </button>
         ) : null}
-        <div className="breadcrumb flex min-w-0 items-center gap-2 text-[13px] text-[var(--muted-foreground)] max-[540px]:text-[12px]">
-          <span className="truncate font-medium max-[540px]:hidden">{workspaceLabel}</span>
+        <div className="breadcrumb flex min-w-0 items-center gap-2 text-[13px] text-[var(--muted-foreground)] max-[800px]:hidden">
+          <span className="truncate font-medium">{workspaceLabel}</span>
           <ChevronRight
             size={14}
-            className="shrink-0 text-[var(--subtle-foreground)] max-[540px]:hidden"
+            className="shrink-0 text-[var(--subtle-foreground)]"
           />
           <b className="truncate font-semibold text-[var(--foreground)]">{currentPage}</b>
         </div>
@@ -246,7 +250,7 @@ export function Topbar({
               avatarToneClasses[userAvatarColor]
             )}
           >
-            {userInitials}
+            {resolvedInitials || <User size={14} aria-hidden="true" />}
           </button>
 
           {menuOpen && (

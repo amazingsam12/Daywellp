@@ -40,7 +40,7 @@ import {
 import { StudyWorkspacePage } from "@/components/pages/study-workspace"
 import type { AppPage } from "@/lib/daywell-data"
 import { DaywellProvider, useDaywell } from "@/lib/daywell-store"
-import { cn } from "@/lib/utils"
+import { cn, getInitials } from "@/lib/utils"
 
 const ALL_PAGES: { page: AppPage; subtitle: string }[] = [
   { page: "Overview", subtitle: "Workspace summary, tasks, habits & goals" },
@@ -215,7 +215,7 @@ function DaywellRoot() {
           ? `${selectedNiches.slice(0, 3).join(" · ")}`
           : "Multi-niche planner"
       }
-      userInitials={user.initials}
+      userInitials={getInitials(user.name)}
       userName={user.name}
       userPlanLabel={user.plan}
       unreadCount={unreadCount}

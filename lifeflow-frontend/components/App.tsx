@@ -4,12 +4,14 @@ import * as React from "react"
 import { ChevronRight, Home } from "lucide-react"
 import { LoginPage } from "@/components/auth/LoginPage"
 import { SignupPage } from "@/components/auth/SignupPage"
+import { BottomNav } from "@/components/bottom-nav"
 import {
   DEFAULT_SIDEBAR_NAV_GROUPS,
   Sidebar,
   type SidebarNavGroup,
 } from "@/components/sidebar"
 import { Topbar } from "@/components/topbar"
+import { getInitials } from "@/lib/utils"
 
 export type AppBreadcrumbItem = {
   label: string
@@ -183,6 +185,11 @@ export function AppShell({
     return items
   }, [breadcrumbItems, workspaceName, resolvedGroups, currentPage, pageTitle])
 
+  const resolvedWorkspaceInitial =
+    userName !== undefined
+      ? getInitials(userName)
+      : (userInitials ?? getInitials(workspaceName ?? "Samuel O."))
+
   return (
     <div className="app-shell flex min-h-screen bg-[var(--background)] text-[var(--foreground)]">
       <Sidebar
@@ -193,7 +200,7 @@ export function AppShell({
         onCloseMobile={() => handleMobileOpenChange(false)}
         workspaceName={workspaceName}
         workspaceSubtitle={workspaceSubtitle}
-        workspaceInitial={userInitials?.[0] || "D"}
+        workspaceInitial={resolvedWorkspaceInitial}
         onWorkspaceClick={() => handleSelectPage("Goals")}
         userInitials={userInitials}
         userName={userName}
@@ -221,7 +228,7 @@ export function AppShell({
           backLabel={backLabel}
           onBackClick={onBackClick}
         />
-        <div className="border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)]/60">
+        <div className="border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)]/60 max-[800px]:hidden">
           <nav
             aria-label="Breadcrumb"
             className="mx-auto flex w-full max-w-[1320px] items-center overflow-x-auto px-9 py-2.5 max-[1100px]:px-6 max-[800px]:px-4 max-[540px]:px-3"
@@ -270,10 +277,17 @@ export function AppShell({
             </ol>
           </nav>
         </div>
-        <div className="page-content mx-auto w-full max-w-[1320px] px-9 pt-7 pb-14 max-[1100px]:px-6 max-[800px]:px-4 max-[800px]:pt-5 max-[800px]:pb-10 max-[540px]:px-3 max-[540px]:pt-4 max-[540px]:pb-9">
+        <div className="page-content mx-auto w-full max-w-[1320px] px-9 pt-7 pb-14 max-[1100px]:px-6 max-[800px]:px-4 max-[800px]:pt-5 max-[800px]:pb-[calc(5.5rem+env(safe-area-inset-bottom))] max-[540px]:px-3 max-[540px]:pt-4 max-[540px]:pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
           {children}
         </div>
       </main>
+
+      <BottomNav
+        activePage={currentPage}
+        onSelectPage={handleSelectPage}
+        onOpenMobileMenu={() => handleMobileOpenChange(true)}
+        isMoreOpen={isMobileOpen}
+      />
 
       {overlays}
     </div>

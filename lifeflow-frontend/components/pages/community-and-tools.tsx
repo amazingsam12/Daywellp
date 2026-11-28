@@ -33,12 +33,13 @@ import {
   Trash2,
   TrendingUp,
   Upload,
+  User,
   Users,
   X,
 } from "lucide-react"
 import type { Niche, SharedGoalItem, TemplateItem } from "@/lib/daywell-data"
 import { useDaywell } from "@/lib/daywell-store"
-import { cn } from "@/lib/utils"
+import { cn, getInitials } from "@/lib/utils"
 
 const NICHES: Niche[] = ["Education", "Trading", "Fitness", "Business", "Personal"]
 
@@ -191,7 +192,7 @@ export function SharedGoalsPage({ searchQuery }: { searchQuery: string }) {
                 <div className="mt-4 flex items-center gap-1.5">
                   {group.members.slice(0, 4).map((m, idx) => (
                     <span key={idx} className={cn("avatar small", m.tone)}>
-                      {m.initials}
+                      {getInitials(m.name) || <User size={12} aria-hidden="true" />}
                     </span>
                   ))}
                   {group.members.length > 4 ? (

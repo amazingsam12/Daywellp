@@ -15,12 +15,14 @@ import {
   NotebookPen,
   Settings,
   Target,
+  User,
   Users,
   Zap,
   type LucideIcon,
 } from "lucide-react"
+import { BOTTOM_NAV_PAGE_LABELS } from "@/components/bottom-nav"
 import { DaywellBrand } from "@/components/daywell-logo"
-import { cn } from "@/lib/utils"
+import { cn, getInitials } from "@/lib/utils"
 
 export type SidebarNavItem = {
   label: string
@@ -95,7 +97,7 @@ export function Sidebar({
   onCloseMobile,
   workspaceName = "My Workspace",
   workspaceSubtitle = "Active niches",
-  workspaceInitial = "D",
+  workspaceInitial,
   onWorkspaceClick,
   trialTitle = "Daywell Pro",
   trialDescription = "Unlock cloud sync, shared spaces & unlimited study AI.",
@@ -105,10 +107,14 @@ export function Sidebar({
   onExplorePremium,
   onSettingsClick,
   onLogoutClick,
-  userInitials = "SO",
+  userInitials,
   userName = "Samuel O.",
   userPlanLabel = "Personal plan",
 }: SidebarProps) {
+  const computedInitials = getInitials(userName)
+  const resolvedInitials = userName.trim() ? computedInitials : (userInitials ?? "")
+  const resolvedWorkspaceInitial =
+    workspaceInitial !== undefined ? workspaceInitial : resolvedInitials
   return (
     <>
       <aside
@@ -130,7 +136,7 @@ export function Sidebar({
           className="workspace-switch mb-5 flex w-full items-center gap-2.5 rounded-[10px] border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-2 text-left transition-colors hover:bg-[var(--surface-hover)]"
         >
           <span className="workspace-avatar grid h-8 w-8 shrink-0 place-items-center rounded-[8px] bg-[var(--accent)] text-xs font-bold text-[var(--accent-foreground)]">
-            {workspaceInitial}
+            {resolvedWorkspaceInitial || <User size={15} aria-hidden="true" />}
           </span>
           <span className="workspace-copy flex min-w-0 flex-1 flex-col">
             <b className="truncate text-[13px] font-semibold text-[var(--foreground)]">
@@ -147,39 +153,52 @@ export function Sidebar({
           className="side-nav flex flex-col gap-5 border-t border-[var(--border-subtle)] pt-4"
           aria-label="Primary navigation"
         >
-          {navGroups.map((group) => (
-            <div className="nav-group flex flex-col gap-0.5" key={group.label}>
-              <div className="nav-label px-2.5 pb-1.5 text-[10.5px] font-bold tracking-[0.07em] text-[var(--subtle-foreground)] uppercase">
-                {group.label}
+          {navGroups.map((group) => {
+            const groupOnlyOnBottomNav = group.items.every((item) =>
+              BOTTOM_NAV_PAGE_LABELS.has(item.label)
+            )
+            return (
+              <div
+                className={cn(
+                  "nav-group flex flex-col gap-0.5",
+                  groupOnlyOnBottomNav && "max-[800px]:hidden"
+                )}
+                key={group.label}
+              >
+                <div className="nav-label px-2.5 pb-1.5 text-[10.5px] font-bold tracking-[0.07em] text-[var(--subtle-foreground)] uppercase">
+                  {group.label}
+                </div>
+                {group.items.map(({ label, displayLabel, icon: Icon, badge }) => {
+                  const isActive = activePage === label
+                  const isOnBottomNav = BOTTOM_NAV_PAGE_LABELS.has(label)
+                  return (
+                    <button
+                      type="button"
+                      key={label}
+                      onClick={() => {
+                        onSelectPage?.(label)
+                        onCloseMobile?.()
+                      }}
+                      className={cn(
+                        "nav-link flex h-[36px] items-center gap-2.5 rounded-[8px] border-0 bg-transparent px-2.5 text-left text-[13px] font-medium whitespace-nowrap text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--foreground)]",
+                        isOnBottomNav && "max-[800px]:hidden",
+                        isActive &&
+                          "active bg-[var(--accent)] font-semibold text-[var(--accent-foreground)]"
+                      )}
+                    >
+                      <Icon size={16} strokeWidth={isActive ? 2.2 : 1.85} className="shrink-0" />
+                      <span className="flex-1 truncate">{displayLabel ?? label}</span>
+                      {badge !== undefined && (
+                        <span className="nav-count tabular-nums rounded-full bg-[var(--secondary)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-foreground)]">
+                          {badge}
+                        </span>
+                      )}
+                    </button>
+                  )
+                })}
               </div>
-              {group.items.map(({ label, displayLabel, icon: Icon, badge }) => {
-                const isActive = activePage === label
-                return (
-                  <button
-                    type="button"
-                    key={label}
-                    onClick={() => {
-                      onSelectPage?.(label)
-                      onCloseMobile?.()
-                    }}
-                    className={cn(
-                      "nav-link flex h-[36px] items-center gap-2.5 rounded-[8px] border-0 bg-transparent px-2.5 text-left text-[13px] font-medium whitespace-nowrap text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--foreground)]",
-                      isActive &&
-                        "active bg-[var(--accent)] font-semibold text-[var(--accent-foreground)]"
-                    )}
-                  >
-                    <Icon size={16} strokeWidth={isActive ? 2.2 : 1.85} className="shrink-0" />
-                    <span className="flex-1 truncate">{displayLabel ?? label}</span>
-                    {badge !== undefined && (
-                      <span className="nav-count tabular-nums rounded-full bg-[var(--secondary)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-foreground)]">
-                        {badge}
-                      </span>
-                    )}
-                  </button>
-                )
-              })}
-            </div>
-          ))}
+            )
+          })}
         </nav>
 
         <div className="sidebar-bottom mt-auto border-t border-[var(--border-subtle)] pt-4">
@@ -253,7 +272,7 @@ export function Sidebar({
               className="flex min-w-0 flex-1 items-center gap-2.5 border-0 bg-transparent p-0 text-left"
             >
               <span className="avatar inline-grid h-[32px] w-[32px] shrink-0 basis-[32px] place-items-center rounded-full border border-[var(--border)] bg-[var(--accent)] text-[11px] font-bold text-[var(--accent-foreground)]">
-                {userInitials}
+                {resolvedInitials || <User size={14} aria-hidden="true" />}
               </span>
               <div className="profile-copy flex min-w-0 flex-1 flex-col">
                 <b className="truncate text-[13px] font-semibold text-[var(--foreground)]">
