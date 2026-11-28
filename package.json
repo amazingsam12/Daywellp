@@ -1,37 +1,31 @@
 {
-  "name": "react-example",
+  "name": "daywell",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "sh -c 'exec npm --prefix lifeflow-frontend run dev' --",
-    "build": "npm --prefix lifeflow-frontend run build",
-    "start": "npm --prefix lifeflow-frontend run start",
-    "preview": "npm --prefix lifeflow-frontend run start",
+    "postinstall": "npm --prefix lifeflow-frontend install --no-audit --no-fund",
+    "ensure-frontend-deps": "sh -c '[ -x lifeflow-frontend/node_modules/.bin/next ] || npm --prefix lifeflow-frontend install --no-audit --no-fund'",
+    "dev": "sh -c '[ -x lifeflow-frontend/node_modules/.bin/next ] || npm --prefix lifeflow-frontend install --no-audit --no-fund; exec npm --prefix lifeflow-frontend run dev' --",
+    "build": "npm run ensure-frontend-deps && npm --prefix lifeflow-frontend run build",
+    "start": "npm run ensure-frontend-deps && npm --prefix lifeflow-frontend run start",
+    "preview": "npm run ensure-frontend-deps && npm --prefix lifeflow-frontend run start",
     "clean": "rm -rf dist server.js lifeflow-frontend/.next",
-    "lint": "npm --prefix lifeflow-frontend run typecheck"
+    "typecheck": "npx tsc --noEmit && npm run ensure-frontend-deps && npm --prefix lifeflow-frontend run typecheck",
+    "lint": "npm run typecheck",
+    "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@google/genai": "^2.4.0",
-    "@tailwindcss/vite": "^4.3.3",
-    "@vitejs/plugin-react": "^6.1.1",
     "lucide-react": "^0.546.0",
     "react": "^19.0.1",
-    "react-dom": "^19.0.1",
-    "vite": "^8.3.0",
-    "express": "^4.21.2",
-    "dotenv": "^17.2.3",
-    "motion": "^12.23.24"
+    "react-dom": "^19.0.1"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "autoprefixer": "^10.4.21",
-    "esbuild": "^0.25.0",
     "tailwindcss": "^4.3.3",
-    "tsx": "^4.21.0",
     "typescript": "^7.0.2",
-    "@types/express": "^4.17.21"
+    "vitest": "^3.2.4"
   }
 }
