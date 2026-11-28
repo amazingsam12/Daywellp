@@ -1,10 +1,20 @@
 "use client"
 
 import * as React from "react"
+import { ChevronRight, Home } from "lucide-react"
 import { LoginPage } from "@/components/auth/LoginPage"
 import { SignupPage } from "@/components/auth/SignupPage"
-import { Sidebar, type SidebarNavGroup } from "@/components/sidebar"
+import {
+  DEFAULT_SIDEBAR_NAV_GROUPS,
+  Sidebar,
+  type SidebarNavGroup,
+} from "@/components/sidebar"
 import { Topbar } from "@/components/topbar"
+
+export type AppBreadcrumbItem = {
+  label: string
+  targetPage?: string
+}
 
 export type AppShellProps = {
   children?: React.ReactNode
@@ -13,6 +23,7 @@ export type AppShellProps = {
   pageTitle?: string
   onSelectPage?: (page: string) => void
   navGroups?: readonly SidebarNavGroup[]
+  breadcrumbItems?: readonly AppBreadcrumbItem[]
   searchQuery?: string
   onSearchChange?: (value: string) => void
   mobileMenuOpen?: boolean
@@ -37,6 +48,12 @@ export type AppShellProps = {
 const APP_SHELL_ACTIVE_PAGE_STORAGE_KEY = "daywell-appshell-active-page"
 export const APP_SHELL_MOBILE_MENU_STORAGE_KEY = "daywell-appshell-mobile-menu-open"
 
+function formatGroupLabel(label: string) {
+  return label
+    .toLowerCase()
+    .replace(/\b\w/g, (char) => char.toUpperCase())
+}
+
 export function AppShell({
   children,
   overlays,
@@ -44,6 +61,7 @@ export function AppShell({
   pageTitle,
   onSelectPage,
   navGroups,
+  breadcrumbItems,
   searchQuery,
   onSearchChange,
   mobileMenuOpen,
@@ -127,6 +145,44 @@ export function AppShell({
     onMobileMenuOpenChange?.(open)
   }
 
+  const resolvedGroups = navGroups ?? DEFAULT_SIDEBAR_NAV_GROUPS
+  const trail = React.useMemo<AppBreadcrumbItem[]>(() => {
+    if (breadcrumbItems && breadcrumbItems.length > 0) {
+      return [...breadcrumbItems]
+    }
+
+    const rootLabel = workspaceName || "My Workspace"
+    const items: AppBreadcrumbItem[] = [{ label: rootLabel, targetPage: "Overview" }]
+
+    let matchedGroup: SidebarNavGroup | undefined
+    let matchedItemLabel: string | undefined
+
+    for (const group of resolvedGroups) {
+      const found = group.items.find((item) => item.label === currentPage)
+      if (found) {
+        matchedGroup = group
+        matchedItemLabel = found.displayLabel ?? found.label
+        break
+      }
+    }
+
+    if (matchedGroup) {
+      const groupFirstPage = matchedGroup.items[0]?.label
+      items.push({
+        label: formatGroupLabel(matchedGroup.label),
+        targetPage: groupFirstPage,
+      })
+    } else if (currentPage === "Settings") {
+      items.push({ label: "Account", targetPage: "Settings" })
+    }
+
+    items.push({
+      label: pageTitle ?? matchedItemLabel ?? currentPage,
+    })
+
+    return items
+  }, [breadcrumbItems, workspaceName, resolvedGroups, currentPage, pageTitle])
+
   return (
     <div className="app-shell flex min-h-screen bg-[var(--background)] text-[var(--foreground)]">
       <Sidebar
@@ -165,6 +221,55 @@ export function AppShell({
           backLabel={backLabel}
           onBackClick={onBackClick}
         />
+        <div className="border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)]/60">
+          <nav
+            aria-label="Breadcrumb"
+            className="mx-auto flex w-full max-w-[1320px] items-center overflow-x-auto px-9 py-2.5 max-[1100px]:px-6 max-[800px]:px-4 max-[540px]:px-3"
+          >
+            <ol className="flex min-w-0 items-center gap-1.5 text-[12.5px] whitespace-nowrap text-[var(--muted-foreground)] max-[540px]:text-[12px]">
+              {trail.map((crumb, index) => {
+                const isFirst = index === 0
+                const isLast = index === trail.length - 1
+                const isClickable = !isLast && Boolean(crumb.targetPage) && crumb.targetPage !== currentPage
+
+                return (
+                  <li key={`${crumb.label}-${index}`} className="flex items-center gap-1.5">
+                    {index > 0 && (
+                      <ChevronRight
+                        size={13}
+                        aria-hidden="true"
+                        className="shrink-0 text-[var(--subtle-foreground)]"
+                      />
+                    )}
+                    {isLast ? (
+                      <span
+                        aria-current="page"
+                        className="inline-flex items-center gap-1.5 font-semibold text-[var(--foreground)]"
+                      >
+                        {isFirst && <Home size={13} className="shrink-0 text-[var(--primary)]" />}
+                        <span>{crumb.label}</span>
+                      </span>
+                    ) : isClickable && crumb.targetPage ? (
+                      <button
+                        type="button"
+                        onClick={() => handleSelectPage(crumb.targetPage!)}
+                        className="inline-flex items-center gap-1.5 rounded-[6px] border-0 bg-transparent px-1.5 py-0.5 font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--foreground)]"
+                      >
+                        {isFirst && <Home size={13} className="shrink-0 text-[var(--primary)]" />}
+                        <span>{crumb.label}</span>
+                      </button>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 px-1 py-0.5 font-medium text-[var(--muted-foreground)]">
+                        {isFirst && <Home size={13} className="shrink-0 text-[var(--primary)]" />}
+                        <span>{crumb.label}</span>
+                      </span>
+                    )}
+                  </li>
+                )
+              })}
+            </ol>
+          </nav>
+        </div>
         <div className="page-content mx-auto w-full max-w-[1320px] px-9 pt-7 pb-14 max-[1100px]:px-6 max-[800px]:px-4 max-[800px]:pt-5 max-[800px]:pb-10 max-[540px]:px-3 max-[540px]:pt-4 max-[540px]:pb-9">
           {children}
         </div>
