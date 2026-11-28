@@ -38,6 +38,7 @@ export type TopbarProps = {
   canGoBack?: boolean
   backLabel?: string | null
   onBackClick?: () => void
+  hideDesktopPageTitle?: boolean
 }
 
 const avatarToneClasses: Record<NonNullable<TopbarProps["userAvatarColor"]>, string> = {
@@ -72,9 +73,9 @@ export function ThemeToggle() {
       onClick={() => setTheme(isDark ? "light" : "dark")}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       title={isDark ? "Switch to light mode (D)" : "Switch to dark mode (D)"}
-      className="icon-button grid h-9 w-9 place-items-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--foreground)] transition-colors hover:border-[var(--ring)] hover:bg-[var(--surface-hover)]"
+      className="icon-button grid h-9 w-9 place-items-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--foreground)] transition-colors hover:border-[var(--ring)] hover:bg-[var(--surface-hover)] focus-visible:border-[var(--ring)] focus-visible:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
     >
-      {isDark ? <Sun size={16} /> : <Moon size={16} />}
+      {isDark ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
     </button>
   )
 }
@@ -100,11 +101,13 @@ export function Topbar({
   canGoBack,
   backLabel,
   onBackClick,
+  hideDesktopPageTitle = false,
 }: TopbarProps) {
   const [internalQuery, setInternalQuery] = React.useState("")
   const [menuOpen, setMenuOpen] = React.useState(false)
   const inputRef = React.useRef<HTMLInputElement>(null)
   const menuRef = React.useRef<HTMLDivElement>(null)
+  const avatarButtonRef = React.useRef<HTMLButtonElement>(null)
 
   const computedInitials = getInitials(userName)
   const resolvedInitials = userName.trim() ? computedInitials : (userInitials ?? "")
@@ -145,8 +148,18 @@ export function Topbar({
         setMenuOpen(false)
       }
     }
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false)
+        avatarButtonRef.current?.focus()
+      }
+    }
     window.addEventListener("mousedown", onPointerDown)
-    return () => window.removeEventListener("mousedown", onPointerDown)
+    window.addEventListener("keydown", onEscape)
+    return () => {
+      window.removeEventListener("mousedown", onPointerDown)
+      window.removeEventListener("keydown", onEscape)
+    }
   }, [menuOpen])
 
   return (
@@ -154,11 +167,11 @@ export function Topbar({
       <div className="topbar-left flex min-w-0 items-center gap-3">
         <button
           type="button"
-          className="mobile-menu-btn hidden h-9 w-9 place-items-center rounded-[8px] border border-[var(--border)] bg-transparent text-[var(--foreground)] max-[800px]:grid"
+          className="mobile-menu-btn hidden h-9 w-9 place-items-center rounded-[8px] border border-[var(--border)] bg-transparent text-[var(--foreground)] transition-colors hover:bg-[var(--surface-hover)] focus-visible:border-[var(--ring)] focus-visible:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] max-[800px]:grid"
           aria-label="Open navigation menu"
           onClick={onOpenMobileMenu}
         >
-          <Menu size={19} />
+          <Menu size={19} aria-hidden="true" />
         </button>
         {canGoBack && onBackClick ? (
           <button
@@ -166,44 +179,56 @@ export function Topbar({
             onClick={onBackClick}
             aria-label={backLabel ? `Go back to ${backLabel}` : "Go back"}
             title={backLabel ? `Back to ${backLabel}` : "Go back"}
-            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[8px] border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 text-[12.5px] font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--ring)] hover:bg-[var(--surface-hover)]"
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[8px] border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 text-[12.5px] font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--ring)] hover:bg-[var(--surface-hover)] focus-visible:border-[var(--ring)] focus-visible:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
           >
-            <ArrowLeft size={14} />
+            <ArrowLeft size={14} aria-hidden="true" />
             <span>Back</span>
           </button>
         ) : null}
-        <div className="breadcrumb flex min-w-0 items-center gap-2 text-[13px] text-[var(--muted-foreground)] max-[800px]:hidden">
-          <span className="truncate font-medium">{workspaceLabel}</span>
-          <ChevronRight
-            size={14}
-            className="shrink-0 text-[var(--subtle-foreground)]"
-          />
-          <b className="truncate font-semibold text-[var(--foreground)]">{currentPage}</b>
-        </div>
+        {!hideDesktopPageTitle ? (
+          <div className="breadcrumb flex min-w-0 items-center gap-2 text-[13px] text-[var(--muted-foreground)] max-[800px]:hidden">
+            <span className="truncate font-medium">{workspaceLabel}</span>
+            <ChevronRight
+              size={14}
+              aria-hidden="true"
+              className="shrink-0 text-[var(--subtle-foreground)]"
+            />
+            <b className="truncate font-semibold text-[var(--foreground)]">{currentPage}</b>
+          </div>
+        ) : null}
       </div>
 
       <div className="topbar-actions flex items-center gap-2.5 max-[800px]:gap-2 max-[540px]:gap-1.5">
-        <label className="search-box flex h-9 w-[240px] items-center gap-2 rounded-[8px] border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 text-[var(--subtle-foreground)] transition-colors focus-within:border-[var(--ring)] focus-within:bg-[var(--card)] max-[960px]:w-[180px] max-[540px]:w-9 max-[540px]:justify-center max-[540px]:px-0">
+        <label className="search-box flex h-9 w-[240px] items-center gap-2 rounded-[8px] border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 text-[var(--subtle-foreground)] transition-colors focus-within:border-[var(--ring)] focus-within:bg-[var(--card)] focus-within:ring-2 focus-within:ring-[var(--ring)]/20 max-[960px]:w-[180px] max-[540px]:w-9 max-[540px]:justify-center max-[540px]:px-0">
           <Search
             size={15}
+            aria-hidden="true"
             className="shrink-0 cursor-pointer text-[var(--subtle-foreground)]"
             onClick={() => onOpenCommandSearch?.()}
           />
           <input
             ref={inputRef}
             type="text"
+            aria-label="Search tasks, courses, goals"
             placeholder={searchPlaceholder}
             value={value}
             onChange={handleSearchChange}
-            className="min-w-0 flex-1 border-0 bg-transparent text-[13px] font-medium text-[var(--foreground)] outline-none placeholder:text-[var(--subtle-foreground)] max-[540px]:hidden"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !value.trim() && onOpenCommandSearch) {
+                e.preventDefault()
+                onOpenCommandSearch()
+              }
+            }}
+            className="min-w-0 flex-1 border-0 bg-transparent text-[13px] font-medium text-[var(--foreground)] outline-none placeholder:text-[var(--subtle-foreground)] focus-visible:outline-none max-[540px]:hidden"
           />
           <button
             type="button"
+            aria-label="Open command search"
             onClick={(e) => {
               e.preventDefault()
               onOpenCommandSearch?.()
             }}
-            className="rounded border border-[var(--border)] bg-[var(--card)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--subtle-foreground)] hover:text-[var(--foreground)] max-[700px]:hidden"
+            className="rounded border border-[var(--border)] bg-[var(--card)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--subtle-foreground)] hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] max-[700px]:hidden"
           >
             {shortcutLabel}
           </button>
@@ -213,25 +238,25 @@ export function Topbar({
 
         <button
           type="button"
-          className="icon-button relative grid h-9 w-9 place-items-center rounded-[8px] border border-transparent bg-transparent text-[var(--muted-foreground)] transition-colors hover:border-[var(--border)] hover:bg-[var(--surface-hover)] hover:text-[var(--foreground)] max-[420px]:hidden"
+          className="icon-button relative grid h-9 w-9 place-items-center rounded-[8px] border border-transparent bg-transparent text-[var(--muted-foreground)] transition-colors hover:border-[var(--border)] hover:bg-[var(--surface-hover)] hover:text-[var(--foreground)] focus-visible:border-[var(--ring)] focus-visible:bg-[var(--surface-hover)] focus-visible:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] max-[420px]:hidden"
           aria-label="Help"
           title="Help & demo status"
           onClick={onHelpClick}
         >
-          <CircleHelp size={18} />
+          <CircleHelp size={18} aria-hidden="true" />
         </button>
 
         <button
           type="button"
           className={cn(
-            "icon-button relative grid h-9 w-9 place-items-center rounded-[8px] border border-transparent bg-transparent text-[var(--muted-foreground)] transition-colors hover:border-[var(--border)] hover:bg-[var(--surface-hover)] hover:text-[var(--foreground)]",
+            "icon-button relative grid h-9 w-9 place-items-center rounded-[8px] border border-transparent bg-transparent text-[var(--muted-foreground)] transition-colors hover:border-[var(--border)] hover:bg-[var(--surface-hover)] hover:text-[var(--foreground)] focus-visible:border-[var(--ring)] focus-visible:bg-[var(--surface-hover)] focus-visible:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]",
             showUnreadDot && "notification"
           )}
           aria-label="Notifications"
           title="Notifications"
           onClick={onNotificationClick}
         >
-          <Bell size={18} />
+          <Bell size={18} aria-hidden="true" />
           {showUnreadDot && (
             <i
               aria-hidden="true"
@@ -242,11 +267,14 @@ export function Topbar({
 
         <div className="relative" ref={menuRef}>
           <button
+            ref={avatarButtonRef}
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label="Open account menu"
+            aria-expanded={menuOpen}
+            aria-haspopup="menu"
             className={cn(
-              "avatar small inline-grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[var(--border)] text-[11px] font-bold transition-opacity hover:opacity-90",
+              "avatar small inline-grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[var(--border)] text-[11px] font-bold transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--card)]",
               avatarToneClasses[userAvatarColor]
             )}
           >
@@ -254,7 +282,11 @@ export function Topbar({
           </button>
 
           {menuOpen && (
-            <div className="absolute right-0 mt-2 w-52 rounded-[10px] border border-[var(--border)] bg-[var(--card)] p-1.5 shadow-lg">
+            <div
+              role="menu"
+              aria-label="Account menu"
+              className="absolute right-0 mt-2 w-52 rounded-[10px] border border-[var(--border)] bg-[var(--card)] p-1.5 shadow-lg"
+            >
               <div className="border-b border-[var(--border)] px-2.5 py-2">
                 <div className="truncate text-[13px] font-semibold text-[var(--foreground)]">
                   {userName}
@@ -265,25 +297,27 @@ export function Topbar({
               </div>
               <button
                 type="button"
+                role="menuitem"
                 onClick={() => {
                   setMenuOpen(false)
                   onProfileClick?.()
                 }}
-                className="mt-1 flex w-full items-center gap-2 rounded-[7px] border-0 bg-transparent px-2.5 py-2 text-left text-[13px] font-medium text-[var(--foreground)] hover:bg-[var(--surface-hover)]"
+                className="mt-1 flex w-full items-center gap-2 rounded-[7px] border-0 bg-transparent px-2.5 py-2 text-left text-[13px] font-medium text-[var(--foreground)] hover:bg-[var(--surface-hover)] focus-visible:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)]"
               >
-                <Settings size={15} />
+                <Settings size={15} aria-hidden="true" />
                 Profile & settings
               </button>
               {onLogoutClick && (
                 <button
                   type="button"
+                  role="menuitem"
                   onClick={() => {
                     setMenuOpen(false)
                     onLogoutClick()
                   }}
-                  className="flex w-full items-center gap-2 rounded-[7px] border-0 bg-transparent px-2.5 py-2 text-left text-[13px] font-medium text-[var(--destructive)] hover:bg-[var(--surface-hover)]"
+                  className="flex w-full items-center gap-2 rounded-[7px] border-0 bg-transparent px-2.5 py-2 text-left text-[13px] font-medium text-[var(--destructive)] hover:bg-[var(--surface-hover)] focus-visible:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)]"
                 >
-                  <LogOut size={15} />
+                  <LogOut size={15} aria-hidden="true" />
                   Sign out
                 </button>
               )}

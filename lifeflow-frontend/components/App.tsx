@@ -227,6 +227,7 @@ export function AppShell({
           canGoBack={canGoBack}
           backLabel={backLabel}
           onBackClick={onBackClick}
+          hideDesktopPageTitle={trail.length > 0}
         />
         <div className="border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)]/60 max-[800px]:hidden">
           <nav

@@ -118,12 +118,13 @@ export function Sidebar({
   return (
     <>
       <aside
+        aria-label="Workspace sidebar"
         className={cn(
-          "sidebar fixed inset-y-0 left-0 z-30 flex w-[256px] flex-none flex-col border-r border-[var(--border)] bg-[var(--card)] px-[14px] pt-5 pb-4 max-[1100px]:w-[236px] max-[800px]:w-[min(256px,78vw)] max-[800px]:-translate-x-full max-[800px]:transition-transform max-[800px]:duration-[220ms] max-[800px]:ease-out",
+          "sidebar fixed inset-y-0 left-0 z-30 flex w-[256px] flex-none flex-col overflow-y-auto border-r border-[var(--border)] bg-[var(--card)] px-[14px] pt-5 pb-4 max-[1100px]:w-[236px] max-[800px]:w-[min(256px,78vw)] max-[800px]:-translate-x-full max-[800px]:pb-[max(1rem,env(safe-area-inset-bottom))] max-[800px]:transition-transform max-[800px]:duration-[220ms] max-[800px]:ease-out",
           mobileOpen && "mobile-open max-[800px]:translate-x-0"
         )}
       >
-        <div className="brand px-2 pb-4">
+        <div className="brand shrink-0 px-2 pb-4">
           <DaywellBrand layout="horizontal" />
         </div>
 
@@ -133,10 +134,10 @@ export function Sidebar({
             onWorkspaceClick?.()
             onCloseMobile?.()
           }}
-          className="workspace-switch mb-5 flex w-full items-center gap-2.5 rounded-[10px] border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-2 text-left transition-colors hover:bg-[var(--surface-hover)]"
+          className="workspace-switch mb-5 flex w-full shrink-0 items-center gap-2.5 overflow-hidden rounded-[10px] border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-2 text-left transition-colors hover:bg-[var(--surface-hover)] focus-visible:border-[var(--ring)] focus-visible:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)]"
         >
-          <span className="workspace-avatar grid h-8 w-8 shrink-0 place-items-center rounded-[8px] bg-[var(--accent)] text-xs font-bold text-[var(--accent-foreground)]">
-            {resolvedWorkspaceInitial || <User size={15} aria-hidden="true" />}
+          <span className="workspace-avatar grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-[8px] bg-[var(--accent)] text-xs font-bold text-[var(--accent-foreground)]">
+            {resolvedWorkspaceInitial || <User size={15} aria-hidden="true" className="shrink-0" />}
           </span>
           <span className="workspace-copy flex min-w-0 flex-1 flex-col">
             <b className="truncate text-[13px] font-semibold text-[var(--foreground)]">
@@ -146,11 +147,15 @@ export function Sidebar({
               {workspaceSubtitle}
             </small>
           </span>
-          <ChevronDown size={15} className="shrink-0 text-[var(--subtle-foreground)]" />
+          <ChevronDown
+            size={15}
+            aria-hidden="true"
+            className="shrink-0 text-[var(--subtle-foreground)]"
+          />
         </button>
 
         <nav
-          className="side-nav flex flex-col gap-5 border-t border-[var(--border-subtle)] pt-4"
+          className="side-nav flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto border-t border-[var(--border-subtle)] pt-4 pr-0.5 pb-5"
           aria-label="Primary navigation"
         >
           {navGroups.map((group) => {
@@ -179,17 +184,23 @@ export function Sidebar({
                         onSelectPage?.(label)
                         onCloseMobile?.()
                       }}
+                      aria-current={isActive ? "page" : undefined}
                       className={cn(
-                        "nav-link flex h-[36px] items-center gap-2.5 rounded-[8px] border-0 bg-transparent px-2.5 text-left text-[13px] font-medium whitespace-nowrap text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--foreground)]",
+                        "nav-link flex min-h-[36px] w-full items-center gap-2.5 overflow-hidden rounded-[8px] border-0 bg-transparent px-2.5 text-left text-[13px] font-medium whitespace-nowrap text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--foreground)] focus-visible:bg-[var(--surface-hover)] focus-visible:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)]",
                         isOnBottomNav && "max-[800px]:hidden",
                         isActive &&
-                          "active bg-[var(--accent)] font-semibold text-[var(--accent-foreground)]"
+                          "active bg-[var(--accent)] font-semibold text-[var(--accent-foreground)] ring-1 ring-[var(--primary)]/30 focus-visible:bg-[var(--accent)] focus-visible:text-[var(--accent-foreground)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--primary)]"
                       )}
                     >
-                      <Icon size={16} strokeWidth={isActive ? 2.2 : 1.85} className="shrink-0" />
-                      <span className="flex-1 truncate">{displayLabel ?? label}</span>
+                      <Icon
+                        size={16}
+                        aria-hidden="true"
+                        strokeWidth={isActive ? 2.2 : 1.85}
+                        className="shrink-0"
+                      />
+                      <span className="min-w-0 flex-1 truncate">{displayLabel ?? label}</span>
                       {badge !== undefined && (
-                        <span className="nav-count tabular-nums rounded-full bg-[var(--secondary)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-foreground)]">
+                        <span className="nav-count shrink-0 tabular-nums rounded-full bg-[var(--secondary)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-foreground)]">
                           {badge}
                         </span>
                       )}
@@ -201,18 +212,18 @@ export function Sidebar({
           })}
         </nav>
 
-        <div className="sidebar-bottom mt-auto border-t border-[var(--border-subtle)] pt-4">
+        <div className="sidebar-bottom mt-auto shrink-0 border-t border-[var(--border-subtle)] bg-[var(--card)] pt-4">
           <div className="trial-card mb-3 rounded-[10px] border border-[var(--border)] bg-[var(--surface-subtle)] p-3">
             <div className="mb-1.5 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <div className="trial-icon grid h-6 w-6 place-items-center rounded-[6px] bg-[var(--accent)] text-[var(--accent-foreground)]">
-                  <Zap size={13} />
+              <div className="flex min-w-0 items-center gap-2">
+                <div className="trial-icon grid h-6 w-6 shrink-0 place-items-center rounded-[6px] bg-[var(--accent)] text-[var(--accent-foreground)]">
+                  <Zap size={13} aria-hidden="true" className="shrink-0" />
                 </div>
-                <b className="text-[12.5px] font-semibold text-[var(--foreground)]">
+                <b className="truncate text-[12.5px] font-semibold text-[var(--foreground)]">
                   {trialTitle}
                 </b>
               </div>
-              <span className="text-[11px] font-medium text-[var(--subtle-foreground)] tabular-nums">
+              <span className="shrink-0 text-[11px] font-medium text-[var(--subtle-foreground)] tabular-nums">
                 {trialRemainingLabel}
               </span>
             </div>
@@ -235,15 +246,16 @@ export function Sidebar({
                   onExplorePremium?.()
                   onCloseMobile?.()
                 }}
-                className="inline-flex items-center gap-1 border-0 bg-transparent p-0 text-[12px] font-semibold text-[var(--primary)] hover:underline"
+                className="inline-flex items-center gap-1 rounded-[5px] border-0 bg-transparent px-1 py-0.5 text-[12px] font-semibold text-[var(--primary)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
               >
-                Upgrade <ArrowRight size={12} />
+                Upgrade <ArrowRight size={12} aria-hidden="true" className="shrink-0" />
               </button>
             </div>
           </div>
 
           <button
             type="button"
+            aria-current={activePage === "Settings" ? "page" : undefined}
             onClick={() => {
               if (onSettingsClick) {
                 onSettingsClick()
@@ -253,13 +265,18 @@ export function Sidebar({
               onCloseMobile?.()
             }}
             className={cn(
-              "nav-link flex h-[36px] w-full items-center gap-2.5 rounded-[8px] border-0 bg-transparent px-2.5 text-left text-[13px] font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--foreground)]",
+              "nav-link flex min-h-[36px] w-full items-center gap-2.5 overflow-hidden rounded-[8px] border-0 bg-transparent px-2.5 text-left text-[13px] font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--foreground)] focus-visible:bg-[var(--surface-hover)] focus-visible:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)]",
               activePage === "Settings" &&
-                "active bg-[var(--accent)] font-semibold text-[var(--accent-foreground)]"
+                "active bg-[var(--accent)] font-semibold text-[var(--accent-foreground)] ring-1 ring-[var(--primary)]/30 focus-visible:bg-[var(--accent)] focus-visible:text-[var(--accent-foreground)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--primary)]"
             )}
           >
-            <Settings size={16} strokeWidth={activePage === "Settings" ? 2.2 : 1.85} />
-            <span className="flex-1">Settings</span>
+            <Settings
+              size={16}
+              aria-hidden="true"
+              strokeWidth={activePage === "Settings" ? 2.2 : 1.85}
+              className="shrink-0"
+            />
+            <span className="min-w-0 flex-1 truncate">Settings</span>
           </button>
 
           <div className="profile-row mt-2.5 flex items-center gap-2.5 border-t border-[var(--border-subtle)] px-1.5 pt-3">
@@ -269,10 +286,10 @@ export function Sidebar({
                 onSelectPage?.("Settings")
                 onCloseMobile?.()
               }}
-              className="flex min-w-0 flex-1 items-center gap-2.5 border-0 bg-transparent p-0 text-left"
+              className="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden rounded-[8px] border-0 bg-transparent p-1 text-left transition-colors hover:bg-[var(--surface-hover)] focus-visible:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)]"
             >
-              <span className="avatar inline-grid h-[32px] w-[32px] shrink-0 basis-[32px] place-items-center rounded-full border border-[var(--border)] bg-[var(--accent)] text-[11px] font-bold text-[var(--accent-foreground)]">
-                {resolvedInitials || <User size={14} aria-hidden="true" />}
+              <span className="avatar inline-grid h-[32px] w-[32px] shrink-0 basis-[32px] place-items-center overflow-hidden rounded-full border border-[var(--border)] bg-[var(--accent)] text-[11px] font-bold text-[var(--accent-foreground)]">
+                {resolvedInitials || <User size={14} aria-hidden="true" className="shrink-0" />}
               </span>
               <div className="profile-copy flex min-w-0 flex-1 flex-col">
                 <b className="truncate text-[13px] font-semibold text-[var(--foreground)]">
@@ -289,9 +306,9 @@ export function Sidebar({
                 onClick={onLogoutClick}
                 aria-label="Sign out"
                 title="Sign out"
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-[8px] border-0 bg-transparent text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--foreground)]"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-[8px] border-0 bg-transparent text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--foreground)] focus-visible:bg-[var(--surface-hover)] focus-visible:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)]"
               >
-                <LogOut size={15} />
+                <LogOut size={15} aria-hidden="true" className="shrink-0" />
               </button>
             )}
           </div>
